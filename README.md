@@ -22,7 +22,9 @@ Useful for testing, plugin development, data generation, and verification before
 ## Repository Structure
 
 jira-docker-sandbox/  
-├── docker-compose.yml       # Jira + PostgreSQL environment  
+├── docker-compose.yml       # Jira 12.0 (default) + PostgreSQL\
+├── docker-compose.yml.jira-11.3  # Jira 11.3 LTS\
+├── docker-compose.yml.jira-10.3  # Jira 10.3 LTS\
 ├── run.sh                   # Start services  
 ├── stop.sh                  # Stop services  
 ├── reset.sh                 # Reset volumes (dangerous)  
@@ -43,9 +45,29 @@ jira-docker-sandbox/
 ## Usage
 
 ### Start Jira
+
+`./run.sh` starts Jira 12.0.0. If you have existing Jira 11.3 data, stop the
+containers and back up both volumes before upgrading. Jira 12 requires a
+[full reindex after the upgrade](https://confluence.atlassian.com/jirasoftware/jira-software-12-0-x-release-notes-1721012950.html).
+Do not start an older Jira version against upgraded volumes.
+
 ```
 ./run.sh
 ```
+
+### Run Jira 11.3 instead
+
+To keep using your existing 11.3 volumes, run these commands instead of
+`./run.sh` and `./stop.sh`:
+
+```sh
+docker compose -f docker-compose.yml.jira-11.3 up -d
+docker compose -f docker-compose.yml.jira-11.3 down
+```
+
+For a separate sandbox, add `-p jira113` after `docker compose` in both
+commands. Stop the other stack first because the host ports are shared.
+The backup and restore scripts target the default project's volumes.
 
 ### Check Jira log
 ```
